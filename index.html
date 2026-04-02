@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kayo Esport — Officiel</title>
+    <link rel="stylesheet" href="2_style.css">
+</head>
+<body>
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-ring" id="cursorRing"></div>
+    <div class="grain"></div>
+
+    <div class="scene">
+        <div class="layer layer-bg" data-depth="0.02"></div>
+        
+        <div class="layer layer-shards" data-depth="0.05">
+            <div class="shard s1"></div><div class="shard s3"></div>
+        </div>
+
+        <div class="layer layer-debris" data-depth="0.12" id="l4"></div>
+
+        <div class="layer layer-logo" data-depth="0.18">
+            <div class="logo-container reveal-item">
+                <img src="logo_dark.png" alt="Kayo Logo" class="logo-img light-only">
+                <img src="logo_white.png" alt="Kayo Logo" class="logo-img dark-only">
+                
+                <h1 class="team-name">Kayo Esport</h1>
+                <div class="divider"></div>
+                <p class="team-tag">(phrase type : Performance · Discipline · Victoire)</p>
+            </div>
+        </div>
+
+        <div class="layer layer-ui">
+            <nav class="nav">
+                <div class="nav-brand reveal-item">KAYO</div>
+                <ul class="nav-links reveal-item">
+                    <li><a href="#p1">Partie 1</a></li>
+                    <li><a href="#p2">Partie 2</a></li>
+                    <li><a href="#p3">Partie 3</a></li>
+                    <li><a href="#p4">Partie 4</a></li>
+                    <li><a href="#p5">Partie 5</a></li>
+                </ul>
+                <button class="nav-cta reveal-item" id="joinBtn" onclick="joinDiscord()">Rejoindre</button>
+            </nav>
+
+            <div class="bottom-bar reveal-item">
+                <div class="stats-group">
+                    <div class="stat"><div class="stat-number">...</div><div class="stat-label">info 1</div></div>
+                    <div class="stat"><div class="stat-number">...</div><div class="stat-label">info 2</div></div>
+                </div>
+                <div class="scroll-hint">
+                    <div class="scroll-line"></div>
+                    <span>...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="theme-toggle" id="themeBtn">Mode Sombre</button>
+
+    <script>
+        function joinDiscord() {
+            window.open("https://discord.gg/nh7s6Jv8WU", "_blank");
+        }
+
+        // Système de Thème
+        const themeBtn = document.getElementById('themeBtn');
+        const root = document.documentElement;
+        themeBtn.addEventListener('click', () => {
+            if (root.hasAttribute('data-theme')) {
+                root.removeAttribute('data-theme');
+                themeBtn.innerText = "Mode Sombre";
+            } else {
+                root.setAttribute('data-theme', 'dark');
+                themeBtn.innerText = "Mode Clair";
+            }
+        });
+
+        // Curseur
+        const cursor = document.getElementById('cursor');
+        const ring = document.getElementById('cursorRing');
+        let mx = innerWidth/2, my = innerHeight/2, rx = mx, ry = my;
+        document.addEventListener('mousemove', e => {
+            mx = e.clientX; my = e.clientY;
+            cursor.style.left = mx+'px'; cursor.style.top = my+'px';
+        });
+        (function animRing() {
+            rx += (mx-rx)*0.12; ry += (my-ry)*0.12;
+            ring.style.left = rx+'px'; ring.style.top = ry+'px';
+            requestAnimationFrame(animRing);
+        })();
+
+        // Parallaxe
+        const layers = document.querySelectorAll('.layer[data-depth]');
+        const cx = innerWidth/2, cy = innerHeight/2;
+        let tx=0, ty=0, px=0, py=0;
+        document.addEventListener('mousemove', e => { tx = e.clientX-cx; ty = e.clientY-cy; });
+        (function animParallax() {
+            px += (tx-px)*0.06; py += (ty-py)*0.06;
+            layers.forEach(l => {
+                const d = parseFloat(l.dataset.depth);
+                l.style.transform = `translate(${px*d}px,${py*d}px)`;
+            });
+            requestAnimationFrame(animParallax);
+        })();
+    </script>
+</body>
+</html>
